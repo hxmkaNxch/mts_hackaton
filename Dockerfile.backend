@@ -1,0 +1,24 @@
+FROM python:3.11-slim
+
+WORKDIR /code
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+RUN apt-get update --fix-missing && apt-get install -y --fix-missing \
+    lua5.4 \
+    luarocks \
+    gcc \
+    make \
+    liblua5.4-dev \
+    && ln -sf /usr/bin/luac5.4 /usr/bin/luac \
+    && rm -rf /var/lib/apt/lists/*
+
+    # RUN luarocks install luacheck
+
+COPY requirements.txt /code/requirements.txt
+RUN pip install --no-cache-dir -r /code/requirements.txt
+
+COPY app /code/app
+EXPOSE 8080
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080"]
